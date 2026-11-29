@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { apiRequest } from "../api/client.js";
+import { formatTime12h } from "../components/AvailabilitySection.jsx";
 
 export default function MatchesPage({ currentStudent, onEditProfile, onManageSkills }) {
   const [matches, setMatches] = useState([]);
@@ -162,6 +163,21 @@ export default function MatchesPage({ currentStudent, onEditProfile, onManageSki
                     ))}
                   </div>
                 </div>
+
+                {student.availability?.length > 0 && (
+                  <div style={{ marginTop: "0.5rem" }}>
+                    <div style={{ color: "#475569", fontWeight: 600, fontSize: "0.82rem", marginBottom: "0.25rem" }}>
+                      Available Hours:
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
+                      {student.availability.map((slot) => (
+                        <span key={slot.id} className="badge badge-avail">
+                          {slot.day}: {formatTime12h(slot.startTime)} – {formatTime12h(slot.endTime)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ))}

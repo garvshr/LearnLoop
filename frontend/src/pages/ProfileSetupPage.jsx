@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiRequest } from "../api/client.js";
 import SkillSearchSelect from "../components/SkillSearchSelect.jsx";
+import AvailabilitySection from "../components/AvailabilitySection.jsx";
 
 export default function ProfileSetupPage({ currentStudent, onProfileSaved }) {
   const [name, setName] = useState(currentStudent?.name || "");
@@ -10,6 +11,9 @@ export default function ProfileSetupPage({ currentStudent, onProfileSaved }) {
   );
   const [learningSkills, setLearningSkills] = useState(
     currentStudent?.learningSkills || []
+  );
+  const [availability, setAvailability] = useState(
+    currentStudent?.availability || []
   );
 
   const [skillCatalog, setSkillCatalog] = useState([]);
@@ -83,6 +87,7 @@ export default function ProfileSetupPage({ currentStudent, onProfileSaved }) {
           branch,
           teachingSkills,
           learningSkills,
+          availability,
         }),
       });
 
@@ -206,6 +211,16 @@ export default function ProfileSetupPage({ currentStudent, onProfileSaved }) {
               disabledSkills={[...learningSkills, ...teachingSkills]}
               placeholder="Search and click skills you want to learn..."
               onSelect={addLearning}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              Availability Hours ({availability.length} slot{availability.length === 1 ? "" : "s"})
+            </label>
+            <AvailabilitySection
+              slots={availability}
+              onChange={setAvailability}
             />
           </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiRequest, uploadProofFile } from "../api/client.js";
 import SkillSearchSelect from "../components/SkillSearchSelect.jsx";
+import AvailabilitySection from "../components/AvailabilitySection.jsx";
 
 const EMPTY_FORM = {
   name: "",
@@ -43,6 +44,10 @@ export default function MySkillsPage({ currentStudent, onStudentUpdated }) {
 
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingAvail, setSavingAvail] = useState(false);
+  const [availability, setAvailability] = useState(
+    currentStudent.availability || []
+  );
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -321,6 +326,24 @@ export default function MySkillsPage({ currentStudent, onStudentUpdated }) {
       onStudentUpdated(data.student);
     } catch (err) {
       setError(err.message || "Failed to remove learning skill");
+    }
+  };
+
+  const handleSaveAvailability = async () => {
+    setError("");
+    setSuccess("");
+    setSavingAvail(true);
+    try {
+      const data = await apiRequest("/profile/availability", {
+        method: "PUT",
+        body: JSON.stringify({ availability }),
+      });
+      onStudentUpdated(data.student);
+      setSuccess("Availability hours saved!");
+    } catch (err) {
+      setError(err.message || "Failed to save availability hours");
+    } finally {
+      setSavingAvail(false);
     }
   };
 
@@ -804,6 +827,21 @@ export default function MySkillsPage({ currentStudent, onStudentUpdated }) {
           disabledSkills={learningSkills}
           placeholder="Search skills to add to your learning list..."
           onSelect={handleAddLearningSkill}
+        />
+      </div>
+
+      {/* AVAILABILITY HOURS SECTION */}
+      <div className="card">
+        <h2 className="card-title">Availability Hours</h2>
+        <p className="card-subtitle">
+          Add the days and hours when you are available on LearnLoop for skill swap sessions.
+        </p>
+
+        <AvailabilitySection
+          slots={availability}
+          onChange={setAvailability}
+          onSave={handleSaveAvailability}
+          saving={savingAvail}
         />
       </div>
     </div>

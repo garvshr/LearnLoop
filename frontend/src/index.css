@@ -639,3 +639,48 @@ body {
   background: #f8fafc;
   border-radius: 6px;
 }
+
+/* Availability Hours Section */
+.availability-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.availability-inputs {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+@media (max-width: 640px) {
+  .availability-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.availability-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.availability-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.badge-avail {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 500;
+}

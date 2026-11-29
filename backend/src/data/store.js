@@ -63,6 +63,7 @@ function normalizeStudent(student) {
     ...student,
     teachingSkills,
     learningSkills,
+    availability: Array.isArray(student.availability) ? student.availability : [],
     // Keep convenience fields synced with first entry for backward compatibility
     teachingSkill: teachingSkills[0]?.name || "",
     learningSkill: learningSkills[0] || "",
@@ -169,6 +170,23 @@ export function updateStudentProfile(id, updates) {
     branch: updates.branch ?? existing.branch,
     teachingSkills,
     learningSkills,
+    availability: Array.isArray(updates.availability)
+      ? updates.availability
+      : existing.availability,
+  });
+
+  saveStudents(students);
+  return students[index];
+}
+
+export function updateStudentAvailability(id, availability) {
+  const students = loadStudents();
+  const index = students.findIndex((s) => s.id === id);
+  if (index === -1) return null;
+
+  students[index] = normalizeStudent({
+    ...students[index],
+    availability: Array.isArray(availability) ? availability : [],
   });
 
   saveStudents(students);
