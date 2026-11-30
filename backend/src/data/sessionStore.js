@@ -17,7 +17,7 @@ const DEMO_SESSIONS = [
     date: "2026-12-07",
     startTime: "18:00",
     duration: 120,
-    status: "Completed",
+    status: "Accecpted",
     createdAt: "2026-11-30T13:55:04.218Z",
     updatedAt: "2026-11-30T13:56:01.164Z",
     decision: "Accepted"
