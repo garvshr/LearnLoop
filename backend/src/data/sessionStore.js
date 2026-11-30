@@ -8,9 +8,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSIONS_FILE = path.join(__dirname, "sessions.json");
 
 // Read all sessions from JSON storage
+const DEMO_SESSIONS = [
+  {
+    id: "demo-aarav-vikram-001",
+    teacherId: "stu-9",
+    learnerId: "stu-1",
+    skillName: "TypeScript",
+    date: "2026-12-07",
+    startTime: "18:00",
+    duration: 120,
+    status: "Completed",
+    createdAt: "2026-11-30T13:55:04.218Z",
+    updatedAt: "2026-11-30T13:56:01.164Z",
+    decision: "Accepted"
+  }
+];
+
 function loadSessions() {
   if (!fs.existsSync(SESSIONS_FILE)) {
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify([], null, 2));
+    fs.writeFileSync(
+      SESSIONS_FILE,
+      JSON.stringify(DEMO_SESSIONS, null, 2)
+    );
   }
 
   const data = fs.readFileSync(SESSIONS_FILE, "utf-8");
