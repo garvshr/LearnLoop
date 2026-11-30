@@ -5,10 +5,11 @@ import ProfileSetupPage from "./pages/ProfileSetupPage.jsx";
 import MatchesPage from "./pages/MatchesPage.jsx";
 import MySkillsPage from "./pages/MySkillsPage.jsx";
 import { apiRequest, getToken, setToken } from "./api/client.js";
+import SessionsPage from "./pages/SessionsPage.jsx"; 
 
 export default function App() {
   const [currentStudent, setCurrentStudent] = useState(null);
-  const [activePage, setActivePage] = useState("matches"); // 'matches' | 'skills' | 'profile'
+  const [activePage, setActivePage] = useState("matches"); // 'matches' | 'skills' | 'profile'|'sessions'
   const [initializing, setInitializing] = useState(true);
 
   // Restore session on initial load if token exists
@@ -107,6 +108,10 @@ export default function App() {
           onEditProfile={() => setActivePage("profile")}
           onManageSkills={() => setActivePage("skills")}
         />
+      )}
+
+      {activePage === "sessions" && (
+        <SessionsPage currentStudent={currentStudent} />
       )}
     </div>
   );
