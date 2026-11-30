@@ -3,3 +3,5 @@ dist/
 .env
 backend/src/data/db.json
 backend/uploads/
+
+backend/src/data/sessions.json

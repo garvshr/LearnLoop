@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import sessionsRoutes from "./routes/sessions.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
@@ -50,6 +51,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/skills", skillsRoutes);
 app.use("/api/matches", matchesRoutes);
+app.use("/api/sessions", sessionsRoutes);
 
 app.listen(PORT, () => {
   console.log(`LearnLoop API listening on http://localhost:${PORT}`);
