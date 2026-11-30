@@ -108,6 +108,10 @@ export default function MatchesPage({ currentStudent, onEditProfile, onManageSki
                 </div>
               )}
 
+              <div className="match-score">
+                <strong>{student.matchScore}%</strong> match score
+              </div>
+
               <div>
                 <div className="student-name">{student.name}</div>
                 <div className="student-branch">

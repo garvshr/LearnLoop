@@ -22,7 +22,7 @@ import skillsRoutes from "./routes/skills.js";
 const UPLOADS_DIR = path.resolve(__dirname, "../uploads");
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5051;
 
 app.use(cors());
 app.use(express.json());

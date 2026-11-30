@@ -304,6 +304,19 @@ body {
   background: #fafdfb;
 }
 
+.match-score {
+background: #e0f2fe;
+color: #0369a1;
+border-radius: 6px;
+padding: 0.35rem 0.55rem;
+font-size: 0.85rem;
+align-self: flex-start;
+}
+
+.match-score strong {
+font-size: 1.1rem;
+}
+
 .mutual-badge {
   background: var(--success-bg);
   color: var(--success-text);
