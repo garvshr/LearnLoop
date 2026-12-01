@@ -1,10 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SEED_STUDENTS, SKILL_CATALOG } from "./seed.js";
+import { SEED_ADMIN, SEED_STUDENTS, SKILL_CATALOG } from "./seed.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, "db.json");
+
+/** Account states an admin can see and filter on. */
+export const ACCOUNT_STATUSES = ["active", "inactive"];
+
+const SEED_START = Date.UTC(2025, 8, 1, 9, 0, 0); // 1 Sep 2025
+const SEED_STEP = 5 * 24 * 60 * 60 * 1000; // 5 days between seeded sign-ups
+
+/**
+ * Deterministic placeholder registration dates for the seeded students.
+ * Records that already carry a `createdAt` keep their stored value.
+ */
+function seedCreatedAt(index) {
+  return new Date(SEED_START + index * SEED_STEP).toISOString();
+}
 
 function findCategoryForSkill(skillName) {
   const match = SKILL_CATALOG.find(
@@ -31,7 +45,7 @@ function normalizeSkill(sk) {
  * Ensures older student records (from the initial single-skill MVP)
  * seamlessly work with the new teachingSkills[] / learningSkills[] structure.
  */
-function normalizeStudent(student) {
+function normalizeStudent(student, index = 0) {
   let teachingSkills = Array.isArray(student.teachingSkills)
     ? student.teachingSkills.map(normalizeSkill)
     : [];
@@ -64,6 +78,13 @@ function normalizeStudent(student) {
     teachingSkills,
     learningSkills,
     availability: Array.isArray(student.availability) ? student.availability : [],
+    // Account metadata used by the admin dashboard
+    role: student.role === "admin" ? "admin" : "student",
+    accountStatus: ACCOUNT_STATUSES.includes(student.accountStatus)
+      ? student.accountStatus
+      : "active",
+    avatarUrl: typeof student.avatarUrl === "string" ? student.avatarUrl : "",
+    createdAt: student.createdAt || seedCreatedAt(index),
     // Keep convenience fields synced with first entry for backward compatibility
     teachingSkill: teachingSkills[0]?.name || "",
     learningSkill: learningSkills[0] || "",
@@ -76,12 +97,22 @@ function normalizeStudent(student) {
  */
 function loadStudents() {
   if (!fs.existsSync(DB_PATH)) {
-    const seeded = SEED_STUDENTS.map(normalizeStudent);
+    const seeded = [...SEED_STUDENTS, SEED_ADMIN].map(normalizeStudent);
     fs.writeFileSync(DB_PATH, JSON.stringify(seeded, null, 2));
     return seeded;
   }
+
   const raw = fs.readFileSync(DB_PATH, "utf-8");
-  return JSON.parse(raw).map(normalizeStudent);
+  const students = JSON.parse(raw).map(normalizeStudent);
+
+  // One-time migration: make sure the built-in admin account exists so the
+  // dashboard can be signed into even on an already-initialised database.
+  if (!students.some((s) => s.role === "admin")) {
+    students.push(normalizeStudent(SEED_ADMIN, students.length));
+    saveStudents(students);
+  }
+
+  return students;
 }
 
 function saveStudents(students) {
@@ -288,4 +319,136 @@ export function setLearningSkills(studentId, learningSkills) {
 export function sanitizeStudent(student) {
   const { password: _, ...safe } = normalizeStudent(student);
   return safe;
+}
+
+/* ------------------------------------------------------------------
+   Admin dashboard queries
+   ------------------------------------------------------------------ */
+
+const STUDENT_SORTERS = {
+  newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  oldest: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+  "name-asc": (a, b) => a.name.localeCompare(b.name),
+  "name-desc": (a, b) => b.name.localeCompare(a.name),
+};
+
+/** Lightweight row shape for the student table (no proofs, no passwords). */
+function toStudentSummary(student) {
+  return {
+    id: student.id,
+    name: student.name,
+    email: student.email,
+    branch: student.branch,
+    avatarUrl: student.avatarUrl,
+    accountStatus: student.accountStatus,
+    role: student.role,
+    createdAt: student.createdAt,
+    teachingSkills: student.teachingSkills.map((sk) => ({
+      id: sk.id,
+      name: sk.name,
+      category: sk.category,
+      proficiency: sk.proficiency,
+    })),
+    learningSkills: [...student.learningSkills],
+  };
+}
+
+/**
+ * Paginated, searchable, sortable list of student accounts.
+ * Admins themselves are excluded from the student roster.
+ */
+export function listStudentsForAdmin({
+  page = 1,
+  limit = 10,
+  search = "",
+  status = "all",
+  sort = "newest",
+} = {}) {
+  const term = String(search || "").trim().toLowerCase();
+
+  let rows = loadStudents().filter((s) => s.role !== "admin");
+
+  if (term) {
+    rows = rows.filter(
+      (s) =>
+        s.name.toLowerCase().includes(term) ||
+        s.email.toLowerCase().includes(term)
+    );
+  }
+
+  if (status && status !== "all") {
+    rows = rows.filter((s) => s.accountStatus === status);
+  }
+
+  rows = [...rows].sort(
+    STUDENT_SORTERS[sort] || STUDENT_SORTERS.newest
+  );
+
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const start = (safePage - 1) * limit;
+
+  return {
+    students: rows.slice(start, start + limit).map(toStudentSummary),
+    pagination: { page: safePage, limit, total, totalPages },
+  };
+}
+
+function buildProfileStats(student) {
+  const teachingSkillCount = student.teachingSkills.length;
+  const learningSkillCount = student.learningSkills.length;
+
+  return {
+    teachingSkillCount,
+    learningSkillCount,
+    availabilitySlots: student.availability.length,
+    // No exchange records exist in the current data model yet.
+    completedExchanges: 0,
+    profileComplete: teachingSkillCount > 0 && learningSkillCount > 0,
+  };
+}
+
+/** Full (sanitized) profile of a single student account. */
+export function getStudentDetailForAdmin(id) {
+  const student = findStudentById(id);
+  if (!student || student.role === "admin") return null;
+
+  return {
+    student: sanitizeStudent(student),
+    stats: buildProfileStats(student),
+  };
+}
+
+/**
+ * Updates editable account fields. Returns { student } or { error }.
+ * Passwords, roles and skill arrays are intentionally not accepted here.
+ */
+export function updateStudentAccount(id, updates = {}) {
+  const students = loadStudents();
+  const index = students.findIndex((s) => s.id === id);
+
+  if (index === -1 || students[index].role === "admin") {
+    return { error: "not_found" };
+  }
+
+  if (updates.email) {
+    const normalized = String(updates.email).toLowerCase();
+    const duplicate = students.find(
+      (s) => s.id !== id && s.email.toLowerCase() === normalized
+    );
+    if (duplicate) return { error: "email_taken" };
+  }
+
+  const existing = students[index];
+
+  students[index] = normalizeStudent({
+    ...existing,
+    name: updates.name ?? existing.name,
+    email: updates.email ?? existing.email,
+    branch: updates.branch ?? existing.branch,
+  });
+
+  saveStudents(students);
+  return { student: students[index] };
 }

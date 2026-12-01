@@ -19,15 +19,15 @@ export const NAV_SECTIONS = [
   {
     id: "students",
     label: "Students",
-    title: "Students",
-    description: "Browse, review, and manage student accounts.",
+    title: "Registered Students",
+    description: "Browse every registered student and open their profile.",
     icon: "students",
   },
   {
     id: "user-management",
     label: "User Management",
     title: "User Management",
-    description: "Handle roles, permissions, and account suspension.",
+    description: "Review and update student account information.",
     icon: "userManagement",
   },
   {

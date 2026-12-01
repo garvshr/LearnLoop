@@ -18,6 +18,7 @@ import authRoutes from "./routes/auth.js";
 import profileRoutes from "./routes/profile.js";
 import matchesRoutes from "./routes/matches.js";
 import skillsRoutes from "./routes/skills.js";
+import adminRoutes from "./routes/admin.js";
 
 const UPLOADS_DIR = path.resolve(__dirname, "../uploads");
 
@@ -50,6 +51,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/skills", skillsRoutes);
 app.use("/api/matches", matchesRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.listen(PORT, () => {
   console.log(`LearnLoop API listening on http://localhost:${PORT}`);

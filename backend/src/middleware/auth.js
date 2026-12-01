@@ -20,3 +20,16 @@ export function requireAuth(req, res, next) {
   req.user = student;
   next();
 }
+
+/**
+ * Restricts a route to administrator accounts.
+ * Must run after `requireAuth` (directly or by wrapping it).
+ */
+export function requireAdmin(req, res, next) {
+  requireAuth(req, res, () => {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Administrator access required" });
+    }
+    next();
+  });
+}

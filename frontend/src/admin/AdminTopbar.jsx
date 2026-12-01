@@ -1,8 +1,11 @@
 import React from "react";
 import Icon from "./icons.jsx";
-import { ADMIN_PROFILE } from "./navigation.js";
+import { getInitials } from "./utils/format.js";
 
-export default function AdminTopbar({ title, onOpenMenu }) {
+export default function AdminTopbar({ title, account, onOpenMenu }) {
+  const name = account?.name || "Platform Admin";
+  const role = "Administrator";
+
   return (
     <header className="admin-topbar">
       <div className="admin-topbar-left">
@@ -35,10 +38,10 @@ export default function AdminTopbar({ title, onOpenMenu }) {
         <span className="admin-topbar-divider" aria-hidden="true" />
 
         <div className="admin-profile">
-          <span className="admin-avatar">{ADMIN_PROFILE.initials}</span>
+          <span className="admin-avatar">{getInitials(name)}</span>
           <span className="admin-profile-text">
-            <span className="admin-profile-name">{ADMIN_PROFILE.name}</span>
-            <span className="admin-profile-role">{ADMIN_PROFILE.role}</span>
+            <span className="admin-profile-name">{name}</span>
+            <span className="admin-profile-role">{role}</span>
           </span>
         </div>
       </div>

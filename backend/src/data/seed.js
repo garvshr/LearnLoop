@@ -121,6 +121,21 @@ export const BRANCHES = [
   "Civil",
 ];
 
+/**
+ * Built-in administrator account for the admin dashboard.
+ * Kept outside SEED_STUDENTS so student-facing lists and metrics ignore it.
+ */
+export const SEED_ADMIN = {
+  id: "admin-1",
+  email: "admin@learnloop.edu",
+  password: "admin123",
+  name: "Platform Admin",
+  branch: "CSE",
+  role: "admin",
+  teachingSkills: [],
+  learningSkills: [],
+};
+
 export const SEED_STUDENTS = [
   {
     id: "stu-1",

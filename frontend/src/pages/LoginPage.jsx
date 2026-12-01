@@ -27,6 +27,13 @@ export default function LoginPage({ onLoginSuccess }) {
 
       // Save token in client storage
       setToken(data.token);
+
+      // Administrators land on the admin dashboard instead of the student app
+      if (data.student?.role === "admin") {
+        window.location.assign("/admin");
+        return;
+      }
+
       onLoginSuccess(data.student);
     } catch (err) {
       setError(err.message || "Failed to sign in");
