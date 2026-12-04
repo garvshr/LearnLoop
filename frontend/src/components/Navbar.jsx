@@ -1,3 +1,4 @@
+
 import React from "react";
 
 export default function Navbar({ currentStudent, activePage, onNavigate, onLogout }) {
@@ -15,12 +16,21 @@ export default function Navbar({ currentStudent, activePage, onNavigate, onLogou
           >
             Matches
           </button>
+
           <button
             className={`nav-btn ${activePage === "skills" ? "active" : ""}`}
             onClick={() => onNavigate("skills")}
           >
             My Skills
           </button>
+
+          <button
+            className={`nav-btn ${activePage === "sessions" ? "active" : ""}`}
+            onClick={() => onNavigate("sessions")}
+          >
+            Sessions
+          </button>
+
           <button
             className={`nav-btn ${activePage === "profile" ? "active" : ""}`}
             onClick={() => onNavigate("profile")}
